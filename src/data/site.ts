@@ -1,6 +1,3 @@
-// Facts that are the same in every language: name, links, certifications.
-// Translated text lives in en.ts and de.ts.
-
 import type { Content, Lang } from './types';
 
 export const SITE_URL = 'https://krzysztofpiotrowski.com';
@@ -14,7 +11,7 @@ export const OG_IMAGE = '/assets/og-image.png';
 /** Last content change. Goes into sitemap.xml as <lastmod>: bump it when the CV text changes. */
 export const LAST_UPDATED = '2026-11-28';
 
-/** Every language version of the page. The first one is the default (x-default in hreflang). */
+/** The first one is the default (x-default in hreflang). */
 export const LANGUAGES: { lang: Lang; path: string; label: string; ogLocale: string }[] = [
   { lang: 'en', path: '/', label: 'EN', ogLocale: 'en_GB' },
   { lang: 'de', path: '/de/', label: 'DE', ogLocale: 'de_DE' },
@@ -25,13 +22,11 @@ export const pathOf = (lang: Lang) => LANGUAGES.find((l) => l.lang === lang)!.pa
 export const absolute = (path: string) => SITE_URL + path;
 
 // ---------- Guidewire certifications ----------
-// Badge rules (Guidewire brand guide): shown at 94 × 106 px, never smaller, never modified,
-// captions below the mark. Files are 2× (188 × 212) for sharp screens.
+// Brand guide: badges never modified, captions below the mark.
 
 export interface Badge {
   img: string;
   alt: string;
-  /** Caption under the badge: the product, then the release names in smaller text. */
   name: string;
   releases?: string;
 }
@@ -41,7 +36,6 @@ export interface CertGroup {
   badges: Badge[];
 }
 
-// Order = the order of the cards: the two single badges share a row, then the two rows of three.
 export const CERT_GROUPS: CertGroup[] = [
   {
     title: 'Associate',
@@ -78,12 +72,11 @@ export const CERT_GROUPS: CertGroup[] = [
   },
 ];
 
-// ---------- Key facts (the numbers in the hero) ----------
+// ---------- Key facts ----------
 
-/** First Guidewire job (Capgemini, AXA Germany). */
 const GUIDEWIRE_SINCE = { year: 2017, month: 11 };
 
-/** Full years since a month, on the day the site is built (so the number grows with the next deploy). */
+/** Counted at build time: the number only grows with the next deploy. */
 function fullYearsSince({ year, month }: { year: number; month: number }, today = new Date()) {
   const months = (today.getFullYear() - year) * 12 + (today.getMonth() + 1 - month);
   return Math.floor(months / 12);
@@ -97,8 +90,6 @@ export const FACTS = {
 };
 
 // ---------- Structured data (JSON-LD) ----------
-// Tells search engines "this page is about a person". Same facts in every language;
-// only the page URL and inLanguage change.
 
 const CREDENTIALS = [
   'Guidewire Certified Associate: InsuranceSuite Developer (Qusar)',

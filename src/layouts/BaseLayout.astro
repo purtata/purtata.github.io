@@ -1,7 +1,5 @@
 ---
-// The frame every page shares: <html>, <head> basics, the stylesheet.
-// Page-specific <head> tags (canonical, OG, JSON-LD…) come in through the "head" slot.
-import '../styles/style.css';   // Astro bundles this into /_astro/<name>.<hash>.css and links it
+import '../styles/style.css';
 
 interface Props {
   lang: string;
@@ -16,10 +14,9 @@ const { lang, title } = Astro.props;
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  {/* Start loading the font right away, not only after the CSS has been read. crossorigin is required for fonts. */}
+  {/* crossorigin is required for fonts, even same-origin */}
   <link rel="preload" href="/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  {/* Before anything is drawn: if the visitor picked light or dark with the switch, use it from the first
-      frame (no flash of the other theme). try: some browsers refuse localStorage (strict privacy settings). */}
+  {/* Before first paint, so a saved theme never flashes the other one. try: storage may be blocked. */}
   <script is:inline>try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <slot name="head" />
 </head>

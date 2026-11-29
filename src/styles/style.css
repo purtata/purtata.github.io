@@ -1,12 +1,4 @@
-/* ==========================================================================
-   v2 design (from design/mockup-v2.html): forest green text, terracotta accent,
-   warm off-white blocks, Jost. One file for screen and print.
-   ========================================================================== */
-
-/* ---------- Font: Jost, self-hosted (no request to Google or a CDN) ----------
-   One variable font file per alphabet covers every weight from 300 to 600.
-   The browser only downloads latin-ext when the page uses one of its characters
-   (ł, ń, ś…), because of unicode-range. Ranges are Fontsource's. */
+/* Self-hosted on purpose: loading fonts from Google sends every visitor's IP address to Google (GDPR). */
 @font-face { font-family: "Jost"; font-weight: 300 600; font-display: swap;
   src: url(/fonts/jost-latin-wght-normal.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -16,24 +8,21 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
     U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
-/* ---------- Tokens ----------
-   Every colour is light-dark(<light>, <dark>): the browser picks one by the element's color-scheme.
-   color-scheme "light dark" = follow the device. The switch in the bar sets <html data-theme="light|dark">,
-   which pins one of the two (scrollbars and form controls follow it too). */
+/* ---------- Tokens ---------- */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#FFFFFF, #14231F);
-  --bg-soft: light-dark(#F6F6EE, #1A2C27);     /* warm off-white: header, hero, alternate sections */
-  --text: light-dark(#2E4942, #E6E4D8);        /* forest green: all text */
+  --bg-soft: light-dark(#F6F6EE, #1A2C27);
+  --text: light-dark(#2E4942, #E6E4D8);
   --text-strong: light-dark(#1F342E, #F4F2E9);
   --muted: light-dark(#5B6F69, #A7B4AD);
-  --accent: light-dark(#B87E58, #C98D64);      /* terracotta: lines, dots, icons (decoration only, too light for small text) */
-  --accent-text: light-dark(#8E5835, #DDA680); /* terracotta dark enough for small text */
-  --sage: light-dark(#E2E4D2, #2B423B);        /* decorative dots */
-  --btn-bg: light-dark(#8E5835, #C98D64);      /* button fill: dark terracotta + white text; in dark mode light terracotta + dark text */
+  --accent: light-dark(#B87E58, #C98D64);      /* decoration only: too little contrast for small text */
+  --accent-text: light-dark(#8E5835, #DDA680);
+  --sage: light-dark(#E2E4D2, #2B423B);
+  --btn-bg: light-dark(#8E5835, #C98D64);
   --btn-text: light-dark(#FFFFFF, #14231F);
   --line: light-dark(#DCDED1, #2B3F39);
-  --band: light-dark(#2E4942, #0E1916);        /* footer */
+  --band: light-dark(#2E4942, #0E1916);
   --band-text: light-dark(#F6F6EE, #E6E4D8);
   --ease: cubic-bezier(.2, .7, .2, 1);
   --wrap: 1120px;
@@ -41,8 +30,7 @@
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
-/* Browsers older than light-dark() (Safari < 17.5, e.g. iPhones stuck on iOS 16) would drop every colour above.
-   They get the light theme instead, and no switch, since it couldn't change anything there. */
+/* Without light-dark() (Safari < 17.5) every colour above is invalid: light theme only, no switch. */
 @supports not (color: light-dark(#000, #fff)) {
   :root { --bg: #FFFFFF; --bg-soft: #F6F6EE; --text: #2E4942; --text-strong: #1F342E; --muted: #5B6F69;
     --accent: #B87E58; --accent-text: #8E5835; --sage: #E2E4D2; --btn-bg: #8E5835; --btn-text: #FFFFFF;
@@ -52,8 +40,8 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }   /* so a class with its own display (.btn) can't show a hidden element */
-html { scroll-behavior: smooth; scroll-padding-top: 88px; }   /* anchor jumps stop below the sticky bar */
+[hidden] { display: none !important; }   /* else a class with its own display (.btn) shows hidden elements */
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }   /* sticky bar height */
 body { margin: 0; background: var(--bg); color: var(--text);
   font: 300 17px/1.65 "Jost", Futura, "Century Gothic", system-ui, sans-serif; }
 h1, h2, h3 { font-weight: 400; color: var(--text-strong); margin: 0; line-height: 1.15; }
@@ -66,7 +54,7 @@ a:hover { color: var(--accent-text); }
 .narrow { max-width: var(--text-col); margin-inline: auto; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- Buttons (square, uppercase; solid terracotta from the start, no hover effect) ---------- */
+/* ---------- Buttons ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .6em;
   min-width: 200px; padding: .85em 1.8em; border: 1px solid var(--btn-bg); background: var(--btn-bg);
   color: var(--btn-text); font: 400 14px/1 "Jost", sans-serif; letter-spacing: .14em; text-transform: uppercase;
@@ -94,24 +82,18 @@ a:hover { color: var(--accent-text); }
 .burger span { position: absolute; left: 6px; right: 6px; height: 2px; background: currentColor;
   transition: transform .35s var(--ease), opacity .2s; }
 .burger span:nth-child(1) { top: 13px; } .burger span:nth-child(2) { top: 21px; } .burger span:nth-child(3) { top: 29px; }
-/* Light/dark switch: a moon, filled while dark mode is on (aria-pressed="true") */
 .theme { width: 44px; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; color: var(--text-strong);
   display: grid; place-items: center; }
 .theme svg { width: 22px; height: 22px; }
 .moon path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; transition: fill .2s; }
 [aria-pressed="true"] > .moon path { fill: currentColor; }
-@media (max-width: 560px) { .bar .theme { display: none; } }   /* no room next to the name: it is in the menu */
+@media (max-width: 560px) { .bar .theme { display: none; } }   /* no room in the bar; the menu has its own switch */
 
-/* The dark mode button in the menu: only a frame on the menu's own background. On hover the menu colours of
-   the OTHER theme slide in from the left, a preview of what a click does: a layer (::before) behind the text
-   grows from width 0 to full. Only on devices that can hover: on a phone the tap would leave it stuck.
-   --preview-bg / --preview-text are the other theme's --bg-soft / --text-strong, swapped by hand
-   (light-dark() can't fetch the other theme's value): change them together with those tokens. */
+/* --preview-* = the OTHER theme's --bg-soft / --text-strong, copied by hand: keep them in sync with the tokens. */
 .theme-btn { --preview-bg: light-dark(#1A2C27, #F6F6EE); --preview-text: light-dark(#F4F2E9, #1F342E);
   background: transparent; position: relative; overflow: hidden; isolation: isolate;
   transition: color .35s var(--ease); }
-/* :hover too, to beat .btn:hover: phones keep :hover on the tapped button, and the .btn hover colour
-   (white or dark green) would be nearly invisible on the transparent button */
+/* :hover too, to beat .btn:hover: phones keep :hover after a tap, and that colour is unreadable here */
 .theme-btn, .theme-btn:hover { color: var(--text-strong); }
 .theme-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--preview-bg);
   transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
@@ -119,11 +101,9 @@ a:hover { color: var(--accent-text); }
   .theme-btn:hover { color: var(--preview-text); }
   .theme-btn:hover::before { transform: scaleX(1); }
 }
-.theme-btn:focus-visible { color: var(--preview-text); }   /* the same preview for keyboard users */
+.theme-btn:focus-visible { color: var(--preview-text); }
 .theme-btn:focus-visible::before { transform: scaleX(1); }
-/* Right after a click the theme flips, and the preview would show the old theme's colours with the text
-   still fading: unreadable for a moment. So the button snaps back to its plain frame (in the new theme)
-   until the pointer leaves or focus moves on (main.js removes .just-switched); then the preview works again. */
+/* After a click the colours flip under a fading text (unreadable): plain frame until pointer/focus leaves (main.js) */
 .theme-btn.just-switched, .theme-btn.just-switched::before { transition: none; }
 .theme-btn.just-switched, .theme-btn.just-switched:hover, .theme-btn.just-switched:focus-visible { color: var(--text-strong); }
 .theme-btn.just-switched::before { transform: scaleX(0); }
@@ -133,10 +113,7 @@ a:hover { color: var(--accent-text); }
 @media (max-width: 480px) { .brand { font-size: 18px; gap: 10px; } .brand svg { width: 32px; } .bar .wrap { gap: 14px; } }
 
 /* ---------- Full-screen menu ---------- */
-/* Sized by width AND height (min of vw and vh), so all links + buttons fit on short, wide screens.
-   overflow-y: auto is the safety net for very short screens (a phone in landscape). The inner box is
-   centred with margin: auto rather than place-items: center, because centring would push the top of a
-   too-tall menu out of reach of the scrollbar. */
+/* margin: auto, not place-items: center: centring pushes the top of a too-tall menu out of scroll reach */
 .menu { position: fixed; inset: 0; z-index: 40; background: var(--bg-soft); padding: 96px 24px 32px;
   display: grid; overflow-y: auto; visibility: hidden; clip-path: inset(0 0 100% 0);
   transition: clip-path .55s var(--ease), visibility 0s .55s; }
@@ -155,7 +132,6 @@ a:hover { color: var(--accent-text); }
 .menu .menu-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: clamp(20px, 4vh, 36px); }
 
 /* ---------- Hero ---------- */
-/* Intro: the v1 layout (text left, small round portrait right), in the v2 colours */
 .hero { background: var(--bg-soft); padding-block: clamp(48px, 8vw, 96px) clamp(40px, 6vw, 72px); }
 .intro { display: grid; grid-template-columns: 1fr auto; column-gap: 56px; align-items: start; max-width: 860px; margin-inline: auto; }
 .hero h1 { font-size: clamp(36px, 6vw, 54px); letter-spacing: -.005em; }
@@ -189,7 +165,6 @@ main section { padding-block: clamp(48px, 5.5vw, 80px); }
 main section h2 { text-align: center; font-size: clamp(30px, 3.6vw, 40px); letter-spacing: .03em; margin-bottom: clamp(28px, 3.5vw, 44px); }
 .soft { background: var(--bg-soft); }
 
-/* Profile: the opening paragraph, larger */
 .lead { font-size: clamp(21px, 2.4vw, 27px); line-height: 1.5; color: var(--text-strong); }
 
 /* ---------- Timeline ---------- */
@@ -224,8 +199,7 @@ main section h2 { text-align: center; font-size: clamp(30px, 3.6vw, 40px); lette
 .tl-sum { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; }
 .chips li { font-size: 13px; letter-spacing: .04em; padding: 3px 11px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); }
-/* The expand animation: a grid row going from 0fr to 1fr animates to the content's real height.
-   Only with JavaScript (.js on <html>) are jobs folded at all: without it every job stays open. */
+/* Folds only with JavaScript (.js): without it every job stays open */
 .tl-panel { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .45s var(--ease), visibility 0s; }
 .tl-panel > div { overflow: hidden; }
 .js .tl-item:not(.is-open) .tl-panel { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .45s var(--ease), visibility 0s .45s; }
@@ -236,7 +210,6 @@ main section h2 { text-align: center; font-size: clamp(30px, 3.6vw, 40px); lette
 .tl-panel li::marker { color: var(--accent); }
 .tl-panel strong { font-weight: 500; color: var(--text-strong); }
 .tl-item.earlier .tl-role { font-size: 20px; }
-/* Without JavaScript the title is not a working toggle, so it doesn't look like one */
 html:not(.js) .tl-icon { display: none; }
 html:not(.js) .tl-toggle { cursor: auto; }
 @media (max-width: 700px) {
@@ -250,7 +223,7 @@ html:not(.js) .tl-toggle { cursor: auto; }
 }
 
 /* ---------- Certifications ---------- */
-/* Badge rules (Guidewire brand guide): 94 × 106 px, never smaller, no shadow, filter or effect on the mark. */
+/* Guidewire brand guide: badges 94 × 106 px, never smaller, no shadow, filter or effect on the mark. */
 .certs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
 .cert-card { background: var(--bg); padding: 28px; border: 1px solid var(--line); transition: border-color .3s; }
 .cert-card:hover { border-color: var(--accent); }
@@ -323,36 +296,30 @@ footer p { margin: 4px 0; opacity: .85; }
   .js .rv { opacity: 1; transform: none; }
 }
 
-/* ==========================================================================
-   Print ("Save as PDF"): a plain A4 CV. Every job open, nothing that only makes
-   sense on a screen (menu, buttons, photo, animations, icons, tags, key facts).
-   ========================================================================== */
+/* ---------- Print (Save as PDF) ---------- */
 @media print {
   @page { size: A4; margin: 14mm 16mm; }
 
-  :root, :root[data-theme] {               /* always light on paper, also when the screen is dark or switched to dark */
+  :root, :root[data-theme] {               /* [data-theme] too, or a dark choice beats print */
     color-scheme: light;
     --bg-soft: #FFFFFF;
   }
 
-  html { font-size: 9.5pt; }               /* rem = 9.5pt from here on */
+  html { font-size: 9.5pt; }
   body { font-size: 1rem; font-weight: 400; line-height: 1.45; }
 
   .progress, .bar, .menu, .facts, .portrait, .js-print, .tl-tools, .tl-dot, .tl-icon, .chips,
   .skill svg, .meter, .lego svg, footer .icons, .eyebrow { display: none !important; }
 
-  /* Whatever JavaScript folded or faded is open and visible on paper (Ctrl+P works too) */
   .js .rv { opacity: 1 !important; transform: none !important; }
   .js .tl-item .tl-panel { grid-template-rows: 1fr !important; visibility: visible !important; }
-  /* overflow: hidden (needed for the fold animation) makes Chrome keep a box on one page; a long job
-     would jump to the next page whole and leave a gap. On paper nothing folds, so let it split. */
+  /* Chrome never splits an overflow: hidden box across pages: a long job would jump whole and leave a gap */
   .tl-panel > div { overflow: visible; }
 
   .wrap, .wrap.mid, .narrow { max-width: none; padding-inline: 0; }
   main section, .hero { padding-block: 0; background: none; }
   main section { margin-top: 1.1rem; }
 
-  /* Hero: name, role, place, pitch; LinkedIn as text with its address (a button can't be clicked on paper) */
   .intro { display: block; max-width: none; }
   .hero h1 { font-size: 24pt; font-weight: 500; }
   .hero .role { font-size: 12pt; margin: .2rem 0 0; }
@@ -362,17 +329,15 @@ footer p { margin: 4px 0; opacity: .85; }
   .btn { display: inline; min-width: 0; padding: 0; border: 0; background: none; color: var(--text);
     font: inherit; letter-spacing: 0; text-transform: none; }
   .btn svg { display: none; }
-  .btn[data-print]::after { content: ": " attr(data-print); color: var(--muted); }   /* the address comes from site.ts */
-  a { text-decoration: none; }             /* links stay clickable in the PDF, but look like text */
+  .btn[data-print]::after { content: ": " attr(data-print); color: var(--muted); }
+  a { text-decoration: none; }
 
-  /* The profile heading is screen-reader-only on screen; on paper every section gets a visible heading */
   main section h2, main section h2.sr { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal;
     text-align: left; font-size: 13pt; font-weight: 500; letter-spacing: 0; margin-bottom: .5rem;
     padding-bottom: .15rem; border-bottom: 1px solid var(--line); }
   .lead { font-size: 1rem; color: var(--text); }
   #profile p { margin-bottom: .4rem; }
 
-  /* Timeline → a date column and the job */
   .tl::before { display: none; }
   .tl-item { grid-template-columns: 7.4rem 1fr; column-gap: .8rem; padding-bottom: 0; }
   .tl-item + .tl-item { margin-top: .7rem; }
@@ -389,8 +354,7 @@ footer p { margin: 4px 0; opacity: .85; }
   .tl-panel > div > ul:first-child { margin-top: .2rem; }
   .tl-panel li { margin-bottom: .1rem; }
 
-  /* Certifications: two columns as on screen; badges stay 94 × 106 (never smaller) */
-  /* Explicit columns: an A4 page is only ~670 CSS px wide, so the phone-size rules would apply otherwise */
+  /* Explicit columns: A4 is only ~673 CSS px wide, so the phone-size rules would apply otherwise */
   .certs { grid-template-columns: 1fr 1fr; gap: .6rem 1.5rem; }
   .cert-card { border: 0; padding: 0; background: none; }
   .cert-card h3 { font-size: 8.5pt; margin-bottom: .3rem; }
@@ -416,8 +380,7 @@ footer p { margin: 4px 0; opacity: .85; }
     border-top: 1px solid var(--line); font-size: 7.5pt; }
   footer p { opacity: 1; margin: 0; }
 
-  /* Keep things together where a split would look broken */
-  /* (.tl-panel li, not li: a whole job is an <li> too, and it may continue on the next page) */
+  /* .tl-panel li, not li: a whole job is an <li> too, and it must be able to continue on the next page */
   .tl-panel li, .cert-card, .badge, .skill, .trio > div, .edu dt, .edu dd { break-inside: avoid; }
   h2, h3, .tl-sum, .where { break-after: avoid; }
 }
