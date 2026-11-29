@@ -76,3 +76,24 @@ test('the device switches while the page is open: the page and the button follow
   await expect(button).toHaveAttribute('aria-pressed', 'true');   // retries: the change event comes a moment later
   expect(await bodyBg(page)).toBe(DARK_BG);
 });
+
+// The menu button is a frame on the menu background; hovering slides in the other theme's menu colour.
+for (const device of ['light', 'dark'] as const) {
+  test(`${device}: hovering the menu's dark mode button previews the other theme`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: device });
+    await page.goto('/');
+    await page.locator('.burger').click();
+    const button = page.locator('#menu .js-theme');
+    const fill = () => button.evaluate((b) => ({
+      button: getComputedStyle(b).backgroundColor,
+      before: getComputedStyle(b, '::before').backgroundColor,
+      scale: getComputedStyle(b, '::before').transform,
+    }));
+    const idle = await fill();
+    expect(idle.button).toBe('rgba(0, 0, 0, 0)');    // transparent: the menu shows through
+    expect(idle.scale).toBe('matrix(0, 0, 0, 1, 0, 0)');
+    await button.hover();
+    await expect.poll(async () => (await fill()).scale).toBe('matrix(1, 0, 0, 1, 0, 0)');   // reduced motion: no slide
+    expect((await fill()).before).toBe(device === 'light' ? 'rgb(26, 44, 39)' : 'rgb(246, 246, 238)');   // #1A2C27 / #F6F6EE
+  });
+}
