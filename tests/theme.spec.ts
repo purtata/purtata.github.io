@@ -77,23 +77,57 @@ test('the device switches while the page is open: the page and the button follow
   expect(await bodyBg(page)).toBe(DARK_BG);
 });
 
-// The menu button is a frame on the menu background; hovering slides in the other theme's menu colour.
+// The menu button is a frame on the menu background; hovering slides in the other theme's menu colours.
+// Light theme: --bg-soft #F6F6EE, --text-strong #1F342E. Dark theme: --bg-soft #1A2C27, --text-strong #F4F2E9.
+const SOFT = { light: 'rgb(246, 246, 238)', dark: 'rgb(26, 44, 39)' };
+const STRONG = { light: 'rgb(31, 52, 46)', dark: 'rgb(244, 242, 233)' };
+const look = (page: Page) => page.locator('#menu .js-theme').evaluate((b) => ({
+  bg: getComputedStyle(b).backgroundColor,
+  text: getComputedStyle(b).color,
+  layer: getComputedStyle(b, '::before').backgroundColor,
+  shown: getComputedStyle(b, '::before').transform === 'matrix(1, 0, 0, 1, 0, 0)',   // scaleX(1): layer at full width
+}));
+
 for (const device of ['light', 'dark'] as const) {
-  test(`${device}: hovering the menu's dark mode button previews the other theme`, async ({ page }) => {
+  const other = device === 'light' ? 'dark' : 'light';
+
+  test(`${device}: the menu's dark mode button previews ${other} on hover, and snaps back after a click`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: device });
     await page.goto('/');
     await page.locator('.burger').click();
     const button = page.locator('#menu .js-theme');
-    const fill = () => button.evaluate((b) => ({
-      button: getComputedStyle(b).backgroundColor,
-      before: getComputedStyle(b, '::before').backgroundColor,
-      scale: getComputedStyle(b, '::before').transform,
-    }));
-    const idle = await fill();
-    expect(idle.button).toBe('rgba(0, 0, 0, 0)');    // transparent: the menu shows through
-    expect(idle.scale).toBe('matrix(0, 0, 0, 1, 0, 0)');
+
+    expect(await look(page)).toMatchObject({ bg: 'rgba(0, 0, 0, 0)', text: STRONG[device], shown: false });   // a frame only
     await button.hover();
-    await expect.poll(async () => (await fill()).scale).toBe('matrix(1, 0, 0, 1, 0, 0)');   // reduced motion: no slide
-    expect((await fill()).before).toBe(device === 'light' ? 'rgb(26, 44, 39)' : 'rgb(246, 246, 238)');   // #1A2C27 / #F6F6EE
+    expect(await look(page)).toMatchObject({ layer: SOFT[other], text: STRONG[other], shown: true });          // the preview
+
+    // Click with the mouse still on it: the plain frame in the new theme, no half-faded preview of the old one
+    await button.click();
+    expect(await look(page)).toMatchObject({ text: STRONG[other], shown: false });
+    expect(await bodyBg(page)).toBe(other === 'light' ? LIGHT_BG : DARK_BG);
+
+    // Leave and come back: the preview works again, now showing the theme we came from
+    await page.mouse.move(0, 0);
+    await button.hover();
+    expect(await look(page)).toMatchObject({ layer: SOFT[device], text: STRONG[device], shown: true });
   });
 }
+
+test.describe('touch screen', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  for (const device of ['light', 'dark'] as const) {
+    test(`${device}: after a tap the menu button stays readable and shows no preview`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: device });
+      await page.goto('/');
+      await page.locator('.burger').tap();
+      await page.locator('#menu .js-theme').tap();
+      const other = device === 'light' ? 'dark' : 'light';
+      // The text is the new theme's strong text (on the new menu background), not the .btn hover colour
+      expect(await look(page)).toMatchObject({ text: STRONG[other], shown: false });
+      // Still true once .just-switched is gone: the tapped button keeps :hover on a phone
+      await page.locator('#menu .js-theme').evaluate((b) => b.classList.remove('just-switched'));
+      expect(await look(page)).toMatchObject({ text: STRONG[other], shown: false });
+    });
+  }
+});

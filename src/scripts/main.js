@@ -117,7 +117,11 @@ function setTheme(dark) {
 }
 themeButtons.forEach((b) => {
   b.hidden = false;
-  b.addEventListener('click', () => setTheme(!isDark()));
+  b.addEventListener('click', () => { setTheme(!isDark()); b.classList.add('just-switched'); });
+  // .just-switched pauses the hover preview after a click (see style.css); leaving the button ends it
+  const resume = () => b.classList.remove('just-switched');
+  b.addEventListener('mouseleave', resume);
+  b.addEventListener('blur', resume);
 });
 // The device switched (e.g. at sunset): without a saved choice the page follows it, so update the buttons.
 // A saved choice stays: the visitor picked it on purpose.
