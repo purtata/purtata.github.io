@@ -1,6 +1,4 @@
-// Generates /sitemap.xml at build time from the language list, so a new language
-// version can't be forgotten here. Same URL and content as the hand-written file before
-// (Search Console already knows this address).
+// Keep the URL /sitemap.xml: Search Console knows it.
 import { LANGUAGES, LAST_UPDATED, absolute } from '../data/site';
 
 export function GET() {

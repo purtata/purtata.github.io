@@ -1,4 +1,4 @@
-// English text of the CV. Source of truth: content.md (local). Change de.ts too when this changes.
+// Change de.ts too when this changes.
 import type { Content } from './types';
 
 export const en: Content = {

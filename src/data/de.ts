@@ -1,4 +1,4 @@
-// German text of the CV (reviewed by a native speaker). Change en.ts too when this changes.
+// Change en.ts too when this changes.
 import type { Content } from './types';
 
 export const de: Content = {
