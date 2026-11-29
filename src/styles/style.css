@@ -101,6 +101,32 @@ a:hover { color: var(--accent-text); }
 .moon path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; transition: fill .2s; }
 [aria-pressed="true"] > .moon path { fill: currentColor; }
 @media (max-width: 560px) { .bar .theme { display: none; } }   /* no room next to the name: it is in the menu */
+
+/* The dark mode button in the menu: only a frame on the menu's own background. On hover the menu colours of
+   the OTHER theme slide in from the left, a preview of what a click does: a layer (::before) behind the text
+   grows from width 0 to full. Only on devices that can hover: on a phone the tap would leave it stuck.
+   --preview-bg / --preview-text are the other theme's --bg-soft / --text-strong, swapped by hand
+   (light-dark() can't fetch the other theme's value): change them together with those tokens. */
+.theme-btn { --preview-bg: light-dark(#1A2C27, #F6F6EE); --preview-text: light-dark(#F4F2E9, #1F342E);
+  background: transparent; position: relative; overflow: hidden; isolation: isolate;
+  transition: color .35s var(--ease); }
+/* :hover too, to beat .btn:hover: phones keep :hover on the tapped button, and the .btn hover colour
+   (white or dark green) would be nearly invisible on the transparent button */
+.theme-btn, .theme-btn:hover { color: var(--text-strong); }
+.theme-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--preview-bg);
+  transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
+@media (hover: hover) {
+  .theme-btn:hover { color: var(--preview-text); }
+  .theme-btn:hover::before { transform: scaleX(1); }
+}
+.theme-btn:focus-visible { color: var(--preview-text); }   /* the same preview for keyboard users */
+.theme-btn:focus-visible::before { transform: scaleX(1); }
+/* Right after a click the theme flips, and the preview would show the old theme's colours with the text
+   still fading: unreadable for a moment. So the button snaps back to its plain frame (in the new theme)
+   until the pointer leaves or focus moves on (main.js removes .just-switched); then the preview works again. */
+.theme-btn.just-switched, .theme-btn.just-switched::before { transition: none; }
+.theme-btn.just-switched, .theme-btn.just-switched:hover, .theme-btn.just-switched:focus-visible { color: var(--text-strong); }
+.theme-btn.just-switched::before { transform: scaleX(0); }
 .menu-open .burger span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
 .menu-open .burger span:nth-child(2) { opacity: 0; }
 .menu-open .burger span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
