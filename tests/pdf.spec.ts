@@ -9,7 +9,7 @@ const MAX_PAGES = 4;
 const A4 = { width: 595.28, height: 841.89 }; // in PDF points (1/72 inch)
 
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
-/** Line breaks after hyphens add spaces, and text-transform prints some labels in capitals. */
+/** Drops all whitespace and case: a wrap after a hyphen adds a space, text-transform prints some labels in capitals. */
 const squash = (s: string) => s.replace(/\s+/g, '').toLowerCase();
 
 async function makePdf(page: Page, path: string) {

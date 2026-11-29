@@ -1,4 +1,3 @@
-
 import type { Content, Lang } from './types';
 
 export const SITE_URL = 'https://krzysztofpiotrowski.com';
